@@ -61,11 +61,8 @@ def admin():
             filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
             file.save(filepath)
             
-            # Generate URL for the certificate viewer
-            # Use the local network IP so it can be scanned from a phone
-            local_ip = get_local_ip()
-            port = 5000
-            viewer_url = f"http://{local_ip}:{port}/cert/{cert_id}"
+            # Generate absolute URL for the certificate viewer
+            viewer_url = url_for('view_cert', cert_id=cert_id, _external=True)
             
             # Generate QR code
             qr = qrcode.QRCode(
