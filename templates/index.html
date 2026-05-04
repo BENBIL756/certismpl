@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - NPTEL Certificate Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <!-- Using a generic graduation cap icon as a placeholder for NPTEL logo -->
+            <i class="fas fa-graduation-cap" style="font-size: 32px; color: white;"></i>
+            <h1><span class="nptel-text">NPTEL</span> Admin Dashboard</h1>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="flash-messages">
+                {% for message in messages %}
+                  <div class="flash">{{ message }}</div>
+                {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            {% if success %}
+                <h2>Certificate Uploaded!</h2>
+                <div class="success-container">
+                    <div class="qr-code">
+                        <img src="{{ url_for('static', filename=qr_code) }}" alt="Certificate QR Code">
+                    </div>
+                    <p class="qr-instructions">Scan this QR code with your smartphone camera to view and verify the certificate.</p>
+                    
+                    <div style="width: 100%; text-align: left;">
+                        <p style="font-size: 14px; color: #666; margin-bottom: 5px;">Direct Link:</p>
+                        <div class="url-box">{{ viewer_url }}</div>
+                    </div>
+                    
+                    <a href="{{ url_for('admin') }}" class="btn" style="text-decoration: none; display: inline-block; margin-top: 15px;">Upload Another</a>
+                </div>
+            {% else %}
+                <h2>Upload Your Certificate</h2>
+                <p style="color: #666; margin-bottom: 30px;">Upload your NPTEL certificate (PDF or Image) to generate a verifiable QR code.</p>
+                
+                <form action="{{ url_for('admin') }}" method="post" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p class="upload-text">Click to browse or drag and drop your file here</p>
+                        <p style="font-size: 13px; color: #888;">Supports: PDF, JPG, PNG (Max 16MB)</p>
+                        <input type="file" name="certificate" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" onchange="updateFileName(this)">
+                        <div class="file-name" id="fileNameDisplay"></div>
+                    </div>
+                    <button type="submit" class="btn" id="submitBtn" disabled>Generate QR Code</button>
+                </form>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 NPTEL Certificate Verification System (Demo)
+    </footer>
+
+    <script>
+        function updateFileName(input) {
+            const display = document.getElementById('fileNameDisplay');
+            const btn = document.getElementById('submitBtn');
+            if (input.files && input.files[0]) {
+                display.textContent = 'Selected: ' + input.files[0].name;
+                btn.disabled = false;
+            } else {
+                display.textContent = '';
+                btn.disabled = true;
+            }
+        }
+
+        // Add drag and drop support
+        const uploadArea = document.querySelector('.upload-area');
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--primary-blue)';
+                uploadArea.style.backgroundColor = '#e6f2ff';
+            });
+            
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--secondary-blue)';
+                uploadArea.style.backgroundColor = '#f0f7ff';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--secondary-blue)';
+                uploadArea.style.backgroundColor = '#f0f7ff';
+                
+                if (e.dataTransfer.files.length) {
+                    const fileInput = document.getElementById('fileInput');
+                    fileInput.files = e.dataTransfer.files;
+                    updateFileName(fileInput);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
